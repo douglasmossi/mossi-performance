@@ -63,7 +63,7 @@ input::placeholder{color:#8fa0b9}
 .tools{display:grid;gap:10px}
 .tools .panel{display:grid;gap:7px}
 .tools .panel h2{font-size:15px}
-.timer-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.timer-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .timer-options button{padding-inline:3px}
 .timer-options button[aria-pressed="true"]{color:var(--green);border-color:#54804c;background:#243b2e}
 .warning{color:#ffe2a8;font-size:13px}
@@ -137,3 +137,8 @@ input::placeholder{color:#8fa0b9}
 @media(max-width:800px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stage-links{margin:0 0 14px}
 #strength-stage,.mobility-stage h2{scroll-margin-top:12px}
+
+#rest-alert{position:fixed;inset:0;width:min(520px,calc(100% - 28px));margin:auto;padding:28px 16px;border:3px solid white;border-radius:18px;background:#be1730;color:white;text-align:center}
+#rest-alert::backdrop{background:#000b}
+#rest-alert h2{font-size:clamp(30px,8vw,54px);line-height:1.05}
+#rest-alert button{margin-top:20px;min-width:118px;background:white;color:#92132a;border-color:white;font-size:16px}
