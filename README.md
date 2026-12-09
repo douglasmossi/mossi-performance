@@ -19,7 +19,7 @@ Abra [http://localhost:3000](http://localhost:3000). O endereço local é aceito
 3. Abra o ícone **Mossi Performance** uma vez com conexão para preparar o cache no app instalado.
 4. Para conferir, encerre o app, ative o modo avião e abra o ícone novamente.
 
-Comece a sessão antes dos 5 min de aquecimento. O primeiro toque para marcar uma série também inicia a contagem quando ela ainda não começou. Cada aba tem um rascunho próprio. Para exercícios por lado, registre e marque cada lado separadamente. Use **Concluir sessão** para enviar os registros ao histórico e preencha a dor na manhã seguinte abrindo a sessão correspondente.
+Comece a sessão antes do aquecimento. O primeiro toque para marcar uma série também inicia a contagem quando ela ainda não começou. Cada aba tem um rascunho próprio. Para exercícios por lado, registre e marque cada lado separadamente. Use **Concluir sessão** para enviar os registros ao histórico e preencha a dor na manhã seguinte abrindo a sessão correspondente.
 
 ## Fazer e restaurar backup
 
@@ -54,3 +54,11 @@ O ABC de máquinas e polias complementa o CrossFit. Faça CrossFit na segunda, q
 Confirme a liberação profissional na ficha antes de registrar exercícios de membros inferiores. Se sentir instabilidade, interrompa o treino e use **Registrar instabilidade**. Você pode concluir a sessão com as séries já realizadas. Continue registrando a dor no treino e na manhã seguinte.
 
 Use **Substituir aparelho** antes de registrar séries do exercício. Você pode alterar só a sessão em curso ou também a ficha das próximas sessões. Exercícios criados em **Cadastrar exercício** ficam disponíveis para substituição. Se você tiver fichas personalizadas, **Migrar para o ABC 1.3** ativa o modelo padrão para as próximas sessões e guarda suas fichas em **Backup**, onde elas podem ser baixadas ou restauradas. Os backups completos incluem fichas, exercícios cadastrados, rascunhos e histórico. Os backups 1.2 continuam compatíveis.
+
+## Versão 1.4
+
+Cada treino ABC começa com aquecimento e mobilidade dinâmica, passa pela musculação e termina com alongamento e recuperação. O limite de 60 minutos inclui as três etapas. **Ajustar séries ao tempo restante** propõe cortar séries ainda sem registro nesta sessão e reserva tempo para os alongamentos da ficha. O ajuste exige confirmação e mantém as cargas.
+
+Use **Iniciar etapa** antes de começar para contabilizar o tempo de mobilidade. Em alongamentos, **Cronometrar** conta uma série por vez e indica o lado quando necessário. É possível concluir manualmente, pular só nesta sessão ou suspender o exercício nas opções da rotina. Nessa mesma área, edite séries, repetições e duração, reordene, substitua ou exclua movimentos. **Como fazer** exibe instruções e ilustrações originais disponíveis offline.
+
+Em **Mobilidade**, salve uma sessão independente e consulte a biblioteca por região. Os gráficos mostram os dias com mobilidade, o tempo das etapas e o percentual de exercícios concluídos por semana. Exercícios pulados entram no percentual, enquanto os suspensos ficam fora do cálculo. Ao salvar uma sessão ABC, os registros de mobilidade e musculação vão para seus respectivos históricos. Excluir uma sessão de musculação mantém o registro de mobilidade. O backup completo inclui ambos os históricos, as rotinas e os rascunhos.
