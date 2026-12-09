@@ -1,2 +1,36 @@
-# mossi-performance
-Aplicativo de gestão de treinamento, CrossFit, fortalecimento muscular, recuperação e evolução do desempenho físico.
+# Mossi Performance
+
+Ficha de musculação em português do Brasil com treinos A, B e C, cronômetros, histórico e backup. O app roda no navegador sem dependências externas, conta ou API. Os registros ficam no armazenamento local do dispositivo e do endereço usado para abrir o app.
+
+## Rodar no computador
+
+Na pasta do projeto, sirva os arquivos estáticos com Python 3.
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1
+```
+
+Abra [http://localhost:3000](http://localhost:3000). O endereço local é aceito para testar o modo offline no computador. Para usar no iPhone, disponibilize os mesmos arquivos em um endereço **HTTPS**. Um endereço HTTP de rede local pode exibir a página, mas deixa o service worker indisponível no iPhone.
+
+## Instalar no iPhone
+
+1. Abra o endereço HTTPS no Safari com conexão e aguarde o carregamento.
+2. Toque em **Compartilhar** → **Adicionar à Tela de Início**. Se aparecer **Abrir como App da Web**, mantenha a opção ativa. Toque em **Adicionar**.
+3. Abra o ícone **Mossi Performance** uma vez com conexão para preparar o cache no app instalado.
+4. Para conferir, encerre o app, ative o modo avião e abra o ícone novamente.
+
+Comece a sessão antes dos 7 min de aquecimento. O primeiro toque para marcar uma série também inicia a contagem quando ela ainda não começou. Cada aba tem um rascunho próprio. Para exercícios por lado, registre e marque cada lado separadamente. Use **Concluir sessão** para enviar os registros ao histórico e preencha a dor na manhã seguinte abrindo a sessão correspondente.
+
+## Fazer e restaurar backup
+
+Em **Backup**, toque em **Exportar backup JSON** e guarde o arquivo no app Arquivos ou em outro local de sua preferência. No dispositivo de destino, abra **Backup** → **Escolher arquivo JSON**, selecione o arquivo e confirme a substituição dos registros locais. A cópia inclui histórico e rascunhos. Limpar os dados do site pode remover o histórico e o cache offline. Exporte antes de trocar de aparelho ou endereço.
+
+## Publicar no GitHub Pages
+
+1. Extraia o ZIP e coloque seu conteúdo na raiz da branch `main` de [douglasmossi/mossi-performance](https://github.com/douglasmossi/mossi-performance), incluindo o arquivo oculto `.nojekyll`.
+2. No GitHub, abra **Settings → Pages**. Em **Build and deployment**, selecione **Deploy from a branch**, escolha **main** e **/ (root)** e salve.
+3. Quando o deploy terminar, acesse [https://douglasmossi.github.io/mossi-performance/](https://douglasmossi.github.io/mossi-performance/). Abra o app uma vez com conexão antes do teste offline.
+
+O manifest, o service worker e os recursos usam caminhos relativos à pasta do app. Em atualizações dos arquivos publicados, incremente a versão do cache em `sw.js` e feche as abas antigas para o navegador ativar a nova versão do service worker.
+
+Para transferir os registros da versão anterior para o endereço do GitHub Pages, exporte um JSON no endereço antigo e restaure-o no novo. Guarde o JSON separadamente dos arquivos do repositório. O ZIP de publicação contém apenas o código e os recursos do app.
