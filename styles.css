@@ -111,3 +111,6 @@ input::placeholder{color:#8fa0b9}
 .knee{grid-column:1/-1}
 .knee label,.session-editor label:has(input[type="checkbox"]){display:flex;align-items:center;gap:8px}
 .knee input[type="checkbox"],.session-editor input[type="checkbox"]{width:auto;min-height:0;accent-color:var(--green)}
+
+.exercise-guide{margin-top:6px;min-height:44px}
+.exercise-guide-link{display:flex;align-items:center;min-height:44px;color:var(--ink)}
