@@ -1,6 +1,7 @@
 const scope = new URL(self.registration.scope);
 const prefix = `mossi-performance:${scope.pathname}:`;
-const cacheName = prefix + '1';
+const version = '1.2';
+const cacheName = prefix + version;
 const assets = [
   './', './index.html', './styles.css', './treinos.js', './app.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png',
@@ -8,8 +9,17 @@ const assets = [
 const appURLs = new Set(assets);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(assets.map(url => new Request(url, { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const responses = await Promise.all(assets.map(async url => {
+      const revision = new URL(url);
+      revision.searchParams.set('mossi-version', version);
+      const response = await fetch(revision, { cache: 'reload' });
+      if (!response.ok) throw new Error(`Falha no cache offline: ${url}`);
+      return response;
+    }));
+    const cache = await caches.open(cacheName);
+    await Promise.all(assets.map((url, index) => cache.put(url, responses[index])));
+  })());
 });
 
 self.addEventListener('activate', event => {
@@ -25,6 +35,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
+  url.hash = '';
   if (!appURLs.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
