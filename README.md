@@ -34,3 +34,9 @@ Em **Backup**, toque em **Exportar backup JSON** e guarde o arquivo no app Arqui
 O manifest, o service worker e os recursos usam caminhos relativos à pasta do app. Em atualizações dos arquivos publicados, incremente a versão do cache em `sw.js` e feche as abas antigas para o navegador ativar a nova versão do service worker.
 
 Para transferir os registros da versão anterior para o endereço do GitHub Pages, exporte um JSON no endereço antigo e restaure-o no novo. Guarde o JSON separadamente dos arquivos do repositório. O ZIP de publicação contém apenas o código e os recursos do app.
+
+## Versão 1.1
+
+Em **Histórico → Sessões anteriores**, abra uma sessão e toque em **Editar sessão** para corrigir data, duração, dor, cargas, repetições ou segundos e marcações de séries. Use **Excluir sessão** e confirme para remover apenas aquela sessão.
+
+A constância mostra o total de sessões e quantas ocorreram nos últimos sete dias. O volume soma carga × repetições das séries marcadas e preenchidas, incluindo cada lado registrado. Para cada exercício, a evolução mostra as séries e os recordes de maior carga e maior número de repetições ou segundos. Todos os valores são calculados a partir do histórico salvo. Os backups anteriores continuam compatíveis.

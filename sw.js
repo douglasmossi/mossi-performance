@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const prefix = `mossi-performance:${scope.pathname}:`;
-const cacheName = prefix + '1';
+const cacheName = prefix + '1.1';
 const assets = [
   './', './index.html', './styles.css', './treinos.js', './app.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png',
@@ -25,6 +25,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   url.search = '';
+  url.hash = '';
   if (!appURLs.has(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
