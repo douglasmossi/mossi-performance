@@ -1,7 +1,8 @@
+const restOptions = [45, 60, 90, 120];
 const storageKey = 'meu-treino-abc-v1';
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
-const emptyState = () => ({ version: 2, selected: 'A', drafts: {}, history: [], plans: {}, custom: [], planBackups: [] });
+const emptyState = () => ({ version: 3, selected: 'A', drafts: {}, history: [], plans: {}, custom: [], planBackups: [], mobility: mobility.newData() });
 let state = emptyState();
 let storageError = false;
 try {
@@ -16,7 +17,7 @@ let evolutionExercise = defaultExercises[0].id;
 const historyByDate = () => [...state.history].sort((a, b) => b.date - a.date);
 const expanded = new Map();
 const announcedLimits = new Map();
-const announcedRests = new Map();
+const restAlert = document.querySelector('#rest-alert');
 
 function message(text) {
   notice.textContent = text;
@@ -129,15 +130,25 @@ function renderWorkout() {
     <p class="subtitle schedule">Seg · CrossFit / Ter · A / Qua · CrossFit / Qui · B / Sex · CrossFit / Sáb · C / Dom · Descanso</p>
     <div class="tabs" role="group" aria-label="Escolher treino">${Object.keys(workouts).map(letter =>
       `<button data-letter="${letter}" aria-pressed="${letter === state.selected}">Treino ${letter}</button>`).join('')}</div>
-    <section class="hero"><small>Treino ${state.selected}</small><h2>${title}</h2><p>${items.length} exercícios · Até 60 min</p></section>
+    <section class="hero"><small>Treino ${state.selected}</small><h2>${title}</h2><p>${items.length} exercícios de musculação · Até 60 min nas três etapas</p></section>
+    <div class="actions stage-links" role="group" aria-label="Ir para etapa do treino">
+      <button class="control" data-action="go-stage" data-stage="warmup">Aquecimento</button>
+      <button class="control" data-action="go-stage" data-stage="strength">Musculação</button>
+      <button class="control" data-action="go-stage" data-stage="cooldown">Recuperação</button>
+    </div>
     ${current.legacy ? '<p class="panel warning">A ficha atualizada entra em vigor na próxima sessão deste treino.</p>' : ''}
     ${Object.keys(state.plans).length ? `<section class="panel plan-tools"><p>Você está usando fichas personalizadas. Ao migrar para o ABC 1.3, uma cópia das fichas atuais ficará disponível em Backup.</p><button class="control" data-action="migrate">Migrar para o ABC 1.3</button></section>` : ''}
     <div class="grid">
-      <section class="stack" aria-label="Séries do treino">
-        <div class="section-head"><h2>Exercícios</h2><span id="progress-label"></span></div>
+      <section class="stack" aria-label="Etapas do treino">
+        ${mobility.phasePanel(state.selected, 'warmup')}
+        <div class="section-head"><h2 id="strength-stage" tabindex="-1">Musculação</h2><span id="progress-label"></span></div>
         <progress id="progress" max="${total}" value="0" aria-label="Séries marcadas"></progress>
-        <div><button class="control" id="training-focus" data-action="custom">Cadastrar exercício</button></div>
+        <div class="actions">
+          <button class="control" id="training-focus" data-action="custom">Cadastrar exercício</button>
+          <button class="control" data-action="fit-volume">Ajustar séries ao tempo restante</button>
+        </div>
         ${items.map(renderExercise).join('')}
+        ${mobility.phasePanel(state.selected, 'cooldown')}
         <section class="panel finish">
           <label>Dor no joelho durante o treino (opcional)
             <input id="pain" type="number" inputmode="numeric" min="0" max="10" step="1" placeholder="0 a 10" value="${current.pain}">
@@ -147,18 +158,17 @@ function renderWorkout() {
       </section>
       <aside class="tools" aria-label="Cronômetros e orientações">
         <section class="panel"><h2>Tempo de sessão</h2><div class="clock" id="session-clock">00:00</div>
-          <p class="muted">5 min de aquecimento leve</p>
+          <p class="muted">Inclui aquecimento, musculação e recuperação</p>
           <button class="control" id="start" data-action="start">Iniciar sessão</button>
           <p class="warning" id="limit" role="status" hidden>60 min atingidos. Encerre a sessão e salve o que realizou.</p>
         </section>
         <section class="panel"><h2>Descanso</h2><div class="clock" id="rest-clock">01:30</div>
-          <div class="timer-options" role="group" aria-label="Tempo de descanso">${[60, 90, 120].map(seconds =>
+          <div class="timer-options" role="group" aria-label="Tempo de descanso">${restOptions.map(seconds =>
             `<button class="control" data-rest="${seconds}" aria-pressed="${current.rest === seconds}">${seconds} s</button>`).join('')}</div>
           <button class="control" id="rest-button" data-action="rest">Iniciar descanso</button>
-          <p class="warning" id="rest-end" role="status" hidden>Descanso concluído.</p>
         </section>
         <section class="panel knee"><h2>Joelhos e recuperação</h2>
-          <p class="warning">Faça exercícios de membros inferiores somente com liberação profissional. Interrompa o treino se sentir instabilidade.</p>
+          <p class="warning">Faça musculação de membros inferiores somente com liberação profissional. Na mobilidade, evite flexão profunda dos joelhos e alongamentos forçados. Pare se houver dor crescente ou falseio.</p>
           <label><input type="checkbox" id="clearance" ${current.cleared ? 'checked' : ''} ${current.unstable ? 'disabled' : ''}> Tenho liberação profissional para membros inferiores nesta sessão</label>
           <button class="control" data-action="unstable" ${current.unstable ? 'disabled' : ''}>${current.unstable ? 'Instabilidade registrada' : 'Registrar instabilidade'}</button>
         </section>
@@ -185,7 +195,7 @@ function updateClocks() {
   const current = draft();
   const elapsed = secondsSince(current.start);
   const remaining = current.deadline ? Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000)) : current.rest;
-  for (const [id, value] of [['#session-clock', elapsed], ['#rest-clock', remaining]]) {
+  for (const [id, value] of [['#session-clock', Math.min(3600, elapsed)], ['#rest-clock', remaining]]) {
     const display = document.querySelector(id);
     const text = clock(value);
     if (display.textContent !== text) display.textContent = text;
@@ -196,11 +206,11 @@ function updateClocks() {
     const [exercise, index] = setContext(button);
     button.disabled = (elapsed >= 3600 || current.unstable || lowerRestricted(exercise)) && !setData(exercise, index).done;
   });
-  document.querySelector('#rest-end').hidden = !current.deadline || remaining > 0;
   document.querySelector('#rest-button').textContent = current.deadline && remaining > 0 ? 'Cancelar descanso' : 'Iniciar descanso';
-  if (current.deadline && !remaining && announcedRests.get(state.selected) !== current.deadline) {
-    announcedRests.set(state.selected, current.deadline);
-    message('Descanso concluído.');
+  if (current.deadline && !remaining && !document.hidden && !document.querySelector('dialog[open]')) {
+    restAlert.dataset.letter = state.selected;
+    restAlert.dataset.deadline = String(current.deadline);
+    restAlert.showModal();
   }
   if (elapsed >= 3600 && announcedLimits.get(state.selected) !== current.start) {
     announcedLimits.set(state.selected, current.start);
@@ -208,11 +218,56 @@ function updateClocks() {
   }
 }
 
-function startSession() {
-  draft().start ??= Date.now();
+function startSession(beginStrength = false) {
+  const current = draft();
+  current.start ??= Date.now();
+  if (beginStrength && current.mobility?.phase) {
+    mobility.pause(current.mobility, state.selected);
+    renderWorkout();
+  }
   save();
   updateProgress();
   updateClocks();
+}
+
+function fitStrengthVolume() {
+  const current = draft();
+  const reduction = new Map();
+  const items = activeExercises().map(exercise => ({ ...exercise }));
+  const eligible = items.filter(exercise => !lowerRestricted(exercise));
+  const available = Math.max(0, 3600 - secondsSince(current.start) - mobility.cooldownReserve());
+  const estimate = rows => rows * (current.rest + 35);
+  let pending = eligible.reduce((total, exercise) =>
+    total + rowsFor(exercise).length - doneCount(exercise), 0);
+  for (const exercise of eligible.reverse()) {
+    if (estimate(pending) <= available) break;
+    const recorded = Object.entries(current.sets[exercise.id] ?? {}).filter(([, set]) =>
+      set.done || set.load !== '' || set.amount !== '');
+    const perSet = exercise.sided ? 2 : 1;
+    const retained = Math.max(1, ...recorded.map(([index]) => Math.floor(Number(index) / perSet) + 1));
+    while (exercise.sets > retained && estimate(pending) > available) {
+      exercise.sets -= 1;
+      pending -= perSet;
+      reduction.set(exercise.id, exercise.sets);
+    }
+  }
+  if (!reduction.size) {
+    message(estimate(pending) > available ? 'O tempo está curto. Pule as séries restantes para reservar tempo à recuperação.'
+      : 'As séries restantes cabem na estimativa de tempo.');
+    return;
+  }
+  const detail = items.filter(item => reduction.has(item.id)).map(item => item.name + ' · ' + item.sets + ' séries').join('\n');
+  const remaining = estimate(pending) > available ? '\n\nSe o tempo ainda ficar curto, pule séries para iniciar a recuperação.' : '';
+  if (!confirm('Reduzir séries nesta sessão para reservar tempo ao alongamento?\n\n' + detail + remaining)) return;
+  const sets = Object.fromEntries(Object.entries(current.sets).map(([id, rows]) => {
+    if (!reduction.has(id)) return [id, rows];
+    const exercise = items.find(item => item.id === id);
+    return [id, Object.fromEntries(Object.entries(rows).filter(([index]) => Number(index) < rowsFor(exercise).length))];
+  }));
+  if (save({ ...state, drafts: { ...state.drafts, [state.selected]: { ...current, sets, exercises: items } } })) {
+    renderWorkout();
+    message('Séries ajustadas para esta sessão. Mantenha a carga planejada.');
+  }
 }
 
 function finishSession() {
@@ -228,11 +283,13 @@ function finishSession() {
   }
   const session = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2),
-    letter: state.selected, date: current.start, duration: secondsSince(current.start),
+    letter: state.selected, date: current.start, duration: Math.min(3600, secondsSince(current.start)),
     pain: current.pain, nextPain: '', sets: current.sets, exercises: activeExercises(),
     cleared: Boolean(current.cleared), unstable: Boolean(current.unstable),
   };
   const next = { ...state, drafts: { ...state.drafts }, history: [session, ...state.history] };
+  const mobilityRecord = mobility.record(current.mobility, state.selected, session.id);
+  if (mobilityRecord) next.mobility = { ...state.mobility, history: [mobilityRecord, ...state.mobility.history] };
   delete next.drafts[state.selected];
   if (save(next)) {
     location.hash = 'historico';
@@ -427,7 +484,7 @@ function renderBackup() {
           `<button class="control" data-action="export-plan" data-index="${index}">Baixar fichas · ${formatDate(backup.date)}</button>
           <button class="control" data-action="restore-plan" data-index="${index}">Restaurar fichas · ${formatDate(backup.date)}</button>`).join('')}</div>
       </section>` : ''}
-      <section class="panel"><h2>Exportar dados</h2><p class="subtitle">Baixe o histórico, os treinos em andamento, as fichas e os exercícios personalizados.</p>
+      <section class="panel"><h2>Exportar dados</h2><p class="subtitle">Baixe o histórico, os rascunhos, as fichas e os registros de mobilidade e musculação.</p>
         <div class="actions"><button class="primary" data-action="export">Exportar backup JSON</button></div>
       </section>
       <section class="panel"><h2>Restaurar dados</h2><p class="subtitle">O backup completo substitui os dados deste dispositivo. Um arquivo de fichas altera somente as próximas fichas.</p>
@@ -438,12 +495,12 @@ function renderBackup() {
 
 function render() {
   const route = location.hash.slice(1);
-  view = ['historico', 'backup'].includes(route) ? route : 'treino';
+  view = ['mobilidade', 'historico', 'backup'].includes(route) ? route : 'treino';
   document.querySelectorAll('[data-view]').forEach(button => {
     if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  ({ treino: renderWorkout, historico: renderHistory, backup: renderBackup })[view]();
+  ({ treino: renderWorkout, mobilidade: mobility.renderStandalone, historico: renderHistory, backup: renderBackup })[view]();
 }
 
 function trainingDialog(title, fields, trigger, submit) {
@@ -648,7 +705,7 @@ function validateBackup(data) {
       return [key, cleanExercises(items)];
     }));
   }
-  check(object(data) && [1, 2].includes(data.version) && letter(data.selected) && object(data.drafts) && Array.isArray(data.history));
+  check(object(data) && [1, 2, 3].includes(data.version) && letter(data.selected) && object(data.drafts) && Array.isArray(data.history));
   const plans = cleanPlans(data.plans ?? {});
   const custom = cleanExercises(data.custom ?? []);
   check(Array.isArray(data.planBackups ?? []));
@@ -659,13 +716,14 @@ function validateBackup(data) {
   const drafts = Object.fromEntries(Object.entries(data.drafts).map(([key, value]) => {
     check(letter(key) && object(value));
     const { start, rest, deadline, pain: during, sets } = value;
-    check((start === null || timestamp(start)) && [60, 90, 120].includes(rest) && (deadline === null || timestamp(deadline)) && pain(during));
+    check((start === null || timestamp(start)) && restOptions.includes(rest) && (deadline === null || timestamp(deadline)) && pain(during));
     const legacy = Boolean(value.legacy || (data.version === 1 && !plans[key] && draftHasData(value)));
     const exercises = value.exercises === undefined
       ? (data.version === 1 && draftHasData(value) ? plans[key] ?? legacyWorkouts[key].exercises : undefined)
       : cleanExercises(value.exercises);
     return [key, { start, rest, deadline, pain: during, legacy, exercises,
       cleared: value.cleared === true, unstable: value.unstable === true,
+      mobility: value.mobility === undefined ? undefined : mobility.cleanRun(value.mobility),
       sets: cleanSets(sets, exercises ?? plans[key] ?? workouts[key].exercises) }];
   }));
   const ids = new Set();
@@ -680,7 +738,7 @@ function validateBackup(data) {
       cleared: session.cleared === true, unstable: session.unstable === true,
       sets: cleanSets(sets, exercises ?? legacyWorkouts[key].exercises) };
   });
-  return { version: 2, selected: data.selected, drafts, history, plans, custom, planBackups };
+  return { version: 3, selected: data.selected, drafts, history, plans, custom, planBackups, mobility: mobility.cleanData(data.mobility) };
 }
 
 async function restore(file) {
@@ -731,8 +789,13 @@ main.addEventListener('toggle', event => {
 main.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const { letter, rest, action } = button.dataset;
+  const { letter, rest, action, mobAction } = button.dataset;
+  if (mobAction) {
+    mobility.handle(button);
+    return;
+  }
   if (letter && letter !== state.selected) {
+    if (draft().mobility?.phase) mobility.pause(draft().mobility, state.selected);
     state.selected = letter;
     save();
     renderWorkout();
@@ -757,8 +820,18 @@ main.addEventListener('click', event => {
     case 'migrate': migratePlans(); break;
     case 'restore-plan': restorePlans(state.planBackups[Number(button.dataset.index)].plans); break;
     case 'export-plan': exportPlans(Number(button.dataset.index)); break;
+    case 'go-stage': {
+      const target = button.dataset.stage === 'strength'
+        ? main.querySelector('#strength-stage')
+        : main.querySelector(`[data-mob-phase="${button.dataset.stage}"] h2`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'start' });
+      break;
+    }
+    case 'fit-volume': fitStrengthVolume(); break;
     case 'unstable': {
-      const current = { ...draft(), start: draft().start ?? Date.now(), unstable: true, cleared: false };
+      if (draft().mobility) mobility.pause(draft().mobility, state.selected);
+      const current = { ...draft(), start: draft().start ?? Date.now(), unstable: true, cleared: false, deadline: null };
       if (save({ ...state, drafts: { ...state.drafts, [state.selected]: current } })) {
         renderWorkout();
         message('Interrompa o treino. Os registros da sessão podem ser salvos.');
@@ -786,9 +859,10 @@ main.addEventListener('click', event => {
       const set = editSet(exercise, index);
       if (!set.done && (draft().unstable || lowerRestricted(exercise) || secondsSince(draft().start) >= 3600)) break;
       set.done = !set.done;
+      if (set.done) draft().deadline = Date.now() + draft().rest * 1000;
       button.setAttribute('aria-pressed', String(set.done));
       button.closest('details').querySelector('[data-count]').textContent = `${doneCount(exercise)}/${rowsFor(exercise).length} marcadas`;
-      startSession();
+      startSession(true);
       break;
     }
     case 'edit-session':
@@ -837,16 +911,42 @@ main.addEventListener('change', event => {
   }
 });
 
+function dismissRestAlert(event) {
+  event?.preventDefault();
+  const current = state.drafts[restAlert.dataset.letter];
+  if (current?.deadline === Number(restAlert.dataset.deadline)) {
+    current.deadline = null;
+    save();
+  }
+  restAlert.close();
+  updateClocks();
+}
+
+restAlert.addEventListener('submit', dismissRestAlert);
+restAlert.addEventListener('cancel', dismissRestAlert);
+
 window.addEventListener('hashchange', () => {
+  if (restAlert.open) dismissRestAlert();
+  if (view === 'treino' && draft().mobility?.phase) {
+    mobility.pause(draft().mobility, state.selected);
+    save();
+  }
+  if (view === 'mobilidade' && state.mobility.solo?.phase) {
+    mobility.pause(state.mobility.solo, 'solo');
+    save();
+  }
   render();
   window.scrollTo(0, 0);
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) updateClocks();
+  if (!document.hidden) {
+    updateClocks();
+    mobility.tick();
+  }
 });
 document.querySelector('.brand').setAttribute('aria-label', 'Mossi Performance ' + appVersion);
 render();
-setInterval(updateClocks, 250);
+setInterval(() => { updateClocks(); mobility.tick(); }, 250);
 if (storageError) message('Não foi possível ler os registros locais. Você pode restaurar um backup.');
 
 if ('serviceWorker' in navigator) {
