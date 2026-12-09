@@ -12,6 +12,8 @@ try {
 }
 let noticeTimeout;
 let view = '';
+let evolutionExercise = exercises[0].id;
+const historyByDate = () => [...state.history].sort((a, b) => b.date - a.date);
 const expanded = new Map();
 const announcedLimits = new Map();
 const announcedRests = new Map();
@@ -61,7 +63,7 @@ function doneCount(exercise) {
 }
 
 function lastLoad(exercise) {
-  for (const session of state.history) {
+  for (const session of historyByDate()) {
     const sets = session.sets[exercise.id];
     if (!sets) continue;
     const last = Object.values(sets).reverse().find(set => set.done && set.load !== '');
@@ -215,9 +217,24 @@ function describeSet(exercise, set) {
   return `Série ${set.number}${set.side ? ' ' + set.side : ''} · ${load} · ${amount} ${exercise.unit === 'segundos' ? 's' : 'reps'}`;
 }
 
-function renderHistory() {
+function renderHistory(openSessions = []) {
+  const history = historyByDate();
+  const now = Date.now();
+  const recent = history.filter(session => session.date <= now && session.date >= now - 7 * 86400000).length;
+  const volume = history.reduce((total, session) => total + workouts[session.letter].exercises
+    .filter(exercise => exercise.unit === 'repetições')
+    .flatMap(exercise => recordedSets(session, exercise))
+    .filter(set => set.done && set.load !== '' && set.amount !== '')
+    .reduce((sum, set) => sum + set.load * set.amount, 0), 0);
   main.innerHTML = `<header><h1>Histórico</h1><p class="subtitle">Consulte suas sessões e compare os registros por exercício.</p></header>
     <div class="page-stack">
+      <section class="panel"><h2>Constância e volume</h2>
+        <dl class="history-metrics">
+          <div><dt>Sessões registradas</dt><dd>${history.length}</dd></div>
+          <div><dt>Sessões nos últimos 7 dias</dt><dd>${recent}</dd></div>
+          <div><dt>Volume total (kg × reps)</dt><dd>${formatNumber(volume)}</dd></div>
+        </dl>
+      </section>
       <section class="panel"><h2>Evolução por exercício</h2>
         <label for="evolution" class="actions">Exercício</label>
         <select id="evolution">${Object.entries(workouts).map(([letter, workout]) =>
@@ -225,8 +242,8 @@ function renderHistory() {
         <div id="chart" class="chart"></div>
       </section>
       <section class="stack"><div class="section-head"><h2>Sessões anteriores</h2><span>${state.history.length} no histórico</span></div>
-        <div class="history-list">${state.history.map(session => `
-          <details class="exercise"><summary><strong>Treino ${session.letter} · ${formatDate(session.date)}</strong><span class="muted">${clock(session.duration)}</span></summary>
+        <div class="history-list">${history.map(session => `
+          <details class="exercise" data-session="${session.id}" ${openSessions.includes(session.id) ? 'open' : ''}><summary><strong>Treino ${session.letter} · ${formatDate(session.date)}</strong><span class="muted">${clock(session.duration)}</span></summary>
             <div class="session-body">
               <p class="muted">Dor durante o treino · ${session.pain === '' ? 'Sem registro' : session.pain + '/10'}</p>
               <label>Dor na manhã seguinte (opcional)
@@ -237,10 +254,15 @@ function renderHistory() {
                 return sets.length ? `<div><strong>${exercise.name}</strong><ul>${sets.map(set =>
                   `<li>${describeSet(exercise, set)}${set.done ? '' : ' · Não marcada'}</li>`).join('')}</ul></div>` : '';
               }).join('')}
+              <div class="actions">
+                <button class="control" data-action="edit-session">Editar sessão</button>
+                <button class="control danger" data-action="delete-session">Excluir sessão</button>
+              </div>
             </div>
           </details>`).join('') || '<p class="panel muted">Nenhuma sessão concluída ainda.</p>'}</div>
       </section>
     </div>`;
+  document.querySelector('#evolution').value = evolutionExercise;
   renderEvolution();
 }
 
@@ -251,11 +273,110 @@ function renderEvolution() {
     sets: recordedSets(session, exercise).filter(set => set.done),
   })).filter(item => item.sets.length).sort((a, b) => b.date - a.date);
   const chart = document.querySelector('#chart');
+  const best = (sets, key) => sets.reduce((max, set) =>
+    set[key] === '' ? max : Math.max(max ?? 0, set[key]), null);
+  const allSets = series.flatMap(item => item.sets);
+  const bestLoad = best(allSets, 'load');
+  const bestAmount = best(allSets, 'amount');
+  const unit = exercise.unit === 'segundos' ? 's' : 'reps';
+  const peak = (value, max, label, suffix) => value === null ? '' :
+    `<div class="peak"><span>${label} · ${formatNumber(value)} ${suffix}</span>
+      <progress aria-label="${label}" value="${value}" max="${Math.max(1, max)}"></progress></div>`;
   chart.innerHTML = series.length ? `
+    <p class="chart-summary">Recordes pessoais · ${bestLoad === null ? '—' : formatNumber(bestLoad) + ' kg'} · ${bestAmount === null ? '—' : formatNumber(bestAmount) + ' ' + unit}</p>
     <p class="chart-summary">Séries marcadas por sessão</p>
     <table aria-label="Evolução de carga e desempenho"><thead><tr><th scope="col">Sessão</th><th scope="col">Carga e ${exercise.unit}</th></tr></thead>
-      <tbody>${series.map(item => `<tr><td>${formatDate(item.date)}</td><td>${item.sets.map(set => describeSet(exercise, set)).join('<br>')}</td></tr>`).join('')}</tbody>
+      <tbody>${series.map(item => `<tr><td>${formatDate(item.date)}</td><td>${item.sets.map(set => describeSet(exercise, set)).join('<br>')}
+        ${peak(best(item.sets, 'load'), bestLoad, 'Maior carga', 'kg')}
+        ${peak(best(item.sets, 'amount'), bestAmount, 'Maior marca', unit)}</td></tr>`).join('')}</tbody>
     </table>` : '<p class="muted">Nenhuma série marcada para este exercício.</p>';
+}
+
+function localDateValue(timestamp) {
+  const date = new Date(timestamp);
+  return new Date(timestamp - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
+
+function editSession(session, trigger) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'session-editor';
+  dialog.setAttribute('aria-labelledby', 'editor-title');
+  dialog.innerHTML = `<form>
+    <h2 id="editor-title">Editar sessão · Treino ${session.letter}</h2>
+    <div class="edit-fields">
+      <label>Data e hora<input name="date" type="datetime-local" step="1" required value="${localDateValue(session.date)}"></label>
+      <label>Duração (segundos)<input name="duration" type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" step="1" required value="${session.duration}"></label>
+      <label>Dor durante o treino<input name="pain" type="number" inputmode="numeric" min="0" max="10" placeholder="0 a 10" value="${session.pain}"></label>
+      <label>Dor na manhã seguinte<input name="nextPain" type="number" inputmode="numeric" min="0" max="10" placeholder="0 a 10" value="${session.nextPain}"></label>
+    </div>
+    ${workouts[session.letter].exercises.map(exercise => `
+      <details class="exercise"><summary><strong>${exercise.name}${exercise.sided ? ' · por lado' : ''}</strong></summary>
+        <div class="sets">${rowsFor(exercise).map((row, index) => {
+          const set = session.sets[exercise.id]?.[index] || { load: '', amount: '', done: false };
+          return `<div class="set" data-edit-set="${exercise.id}" data-index="${index}">
+            <span class="set-name">${row.number} ${row.side}</span>
+            <label>Carga (kg)<input type="number" inputmode="decimal" min="0" step="any" value="${set.load}"></label>
+            <label>${exercise.unit === 'segundos' ? 'Segundos' : 'Reps.'}<input type="number" inputmode="numeric" min="0" max="${Number.MAX_SAFE_INTEGER}" value="${set.amount}"></label>
+            <label class="edit-done">Feita<input type="checkbox" ${set.done ? 'checked' : ''}></label>
+          </div>`;
+        }).join('')}</div>
+      </details>`).join('')}
+    <div class="actions editor-actions">
+      <button type="button" class="control" data-cancel>Cancelar</button>
+      <button type="submit" class="primary">Salvar alterações</button>
+    </div>
+  </form>`;
+  const form = dialog.querySelector('form');
+  dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    if (trigger.isConnected) trigger.focus();
+  }, { once: true });
+  form.addEventListener('invalid', event => {
+    const details = event.target.closest('details');
+    if (details) details.open = true;
+  }, true);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = form.elements;
+    const editedDate = fields.date.value === localDateValue(session.date) ? session.date : new Date(fields.date.value).getTime();
+    if (!Number.isFinite(editedDate) || editedDate <= 0) {
+      fields.date.setCustomValidity('Informe uma data posterior a 1º de janeiro de 1970.');
+      fields.date.reportValidity();
+      return;
+    }
+    const numberOrEmpty = input => input.value === '' ? '' : input.valueAsNumber;
+    const sets = {};
+    form.querySelectorAll('[data-edit-set]').forEach(row => {
+      const [loadInput, amountInput, doneInput] = row.querySelectorAll('input');
+      const set = { load: numberOrEmpty(loadInput), amount: numberOrEmpty(amountInput), done: doneInput.checked };
+      if (set.done || set.load !== '' || set.amount !== '') {
+        (sets[row.dataset.editSet] ??= {})[row.dataset.index] = set;
+      }
+    });
+    const edited = { ...session, date: editedDate, duration: fields.duration.valueAsNumber,
+      pain: numberOrEmpty(fields.pain), nextPain: numberOrEmpty(fields.nextPain), sets };
+    if (!save({ ...state, history: state.history.map(item => item.id === session.id ? edited : item) })) return;
+    dialog.close();
+    refreshHistory();
+    main.querySelector(`[data-session="${session.id}"] [data-action="edit-session"]`)?.focus({ preventScroll: true });
+    message('Sessão atualizada.');
+  });
+  form.elements.date.addEventListener('input', event => event.target.setCustomValidity(''));
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function refreshHistory() {
+  renderHistory([...main.querySelectorAll('[data-session][open]')].map(details => details.dataset.session));
+}
+
+function deleteSession(session) {
+  if (!confirm(`Excluir a sessão do treino ${session.letter} de ${formatDate(session.date)}? Essa ação não pode ser desfeita.`)) return;
+  if (!save({ ...state, history: state.history.filter(item => item.id !== session.id) })) return;
+  refreshHistory();
+  main.querySelector('.history-list summary, #evolution')?.focus({ preventScroll: true });
+  message('Sessão excluída. Histórico e indicadores atualizados.');
 }
 
 function renderBackup() {
@@ -405,6 +526,13 @@ main.addEventListener('click', event => {
       startSession();
       break;
     }
+    case 'edit-session':
+    case 'delete-session': {
+      const session = state.history.find(item => item.id === button.closest('[data-session]').dataset.session);
+      if (action === 'edit-session') editSession(session, button);
+      else deleteSession(session);
+      break;
+    }
     case 'export': exportBackup(); break;
     case 'import': document.querySelector('#import-file').click(); break;
   }
@@ -423,7 +551,10 @@ main.addEventListener('input', event => {
 
 main.addEventListener('change', event => {
   const input = event.target;
-  if (input.id === 'evolution') renderEvolution();
+  if (input.id === 'evolution') {
+    evolutionExercise = input.value;
+    renderEvolution();
+  }
   if (input.dataset.nextPain && !input.validity.valid) {
     input.reportValidity();
     input.value = state.history.find(session => session.id === input.dataset.nextPain).nextPain;

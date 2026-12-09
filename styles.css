@@ -89,3 +89,17 @@ input::placeholder{color:#8fa0b9}
 @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.tools{grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr))}.guidance{grid-column:1/-1}.finish{grid-column:1/-1}.layout{display:block}.sidebar{position:static;height:auto;padding:13px 16px;border-right:0;border-bottom:1px solid var(--line)}.local{display:none}nav{position:fixed;z-index:2;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--sidebar);border-top:1px solid var(--line)}nav button{justify-content:center;padding:5px;flex-direction:column;gap:3px;font-size:11px}nav button span{font-size:17px}main{padding:20px 14px calc(83px + env(safe-area-inset-bottom))}#notice{bottom:calc(70px + env(safe-area-inset-bottom))}.tabs{margin-top:17px}.hero{padding:16px;min-height:auto}.grid{gap:12px}}
 @media(max-width:410px){.panel{padding:11px}.tools .panel{gap:5px}.hero{margin-bottom:12px}.clock{font-size:27px}}
 @media(max-width:340px){.tools{grid-template-columns:1fr}.set{gap:5px;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 44px}}
+
+.history-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0 0}
+.history-metrics div{min-width:0;background:var(--field);border-radius:9px;padding:10px}
+.history-metrics dt,.peak{font-size:12px;color:var(--muted)}
+.history-metrics dd{margin:4px 0 0;font-weight:750;overflow-wrap:anywhere}
+.peak{margin-top:6px}
+.peak progress{margin-top:3px}
+.danger{color:#ffb4b4;border-color:#795057}
+.session-editor{width:min(560px,calc(100% - 28px));max-height:85dvh;margin:auto;padding:15px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink)}
+.session-editor::backdrop{background:#000b}
+.session-editor form,.edit-fields{display:grid;gap:10px}
+.session-editor summary{display:flex;align-items:center;justify-content:space-between}
+.session-editor .edit-done input{margin:0;accent-color:var(--green)}
+.editor-actions{position:sticky;bottom:-15px;padding:9px 0 10px;background:var(--surface);border-top:1px solid var(--line)}
