@@ -1,3 +1,4 @@
+const restOptions = [45, 60, 90, 120];
 const storageKey = 'meu-treino-abc-v1';
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
@@ -16,7 +17,7 @@ let evolutionExercise = defaultExercises[0].id;
 const historyByDate = () => [...state.history].sort((a, b) => b.date - a.date);
 const expanded = new Map();
 const announcedLimits = new Map();
-const announcedRests = new Map();
+const restAlert = document.querySelector('#rest-alert');
 
 function message(text) {
   notice.textContent = text;
@@ -162,10 +163,9 @@ function renderWorkout() {
           <p class="warning" id="limit" role="status" hidden>60 min atingidos. Encerre a sessão e salve o que realizou.</p>
         </section>
         <section class="panel"><h2>Descanso</h2><div class="clock" id="rest-clock">01:30</div>
-          <div class="timer-options" role="group" aria-label="Tempo de descanso">${[60, 90, 120].map(seconds =>
+          <div class="timer-options" role="group" aria-label="Tempo de descanso">${restOptions.map(seconds =>
             `<button class="control" data-rest="${seconds}" aria-pressed="${current.rest === seconds}">${seconds} s</button>`).join('')}</div>
           <button class="control" id="rest-button" data-action="rest">Iniciar descanso</button>
-          <p class="warning" id="rest-end" role="status" hidden>Descanso concluído.</p>
         </section>
         <section class="panel knee"><h2>Joelhos e recuperação</h2>
           <p class="warning">Faça musculação de membros inferiores somente com liberação profissional. Na mobilidade, evite flexão profunda dos joelhos e alongamentos forçados. Pare se houver dor crescente ou falseio.</p>
@@ -206,11 +206,11 @@ function updateClocks() {
     const [exercise, index] = setContext(button);
     button.disabled = (elapsed >= 3600 || current.unstable || lowerRestricted(exercise)) && !setData(exercise, index).done;
   });
-  document.querySelector('#rest-end').hidden = !current.deadline || remaining > 0;
   document.querySelector('#rest-button').textContent = current.deadline && remaining > 0 ? 'Cancelar descanso' : 'Iniciar descanso';
-  if (current.deadline && !remaining && announcedRests.get(state.selected) !== current.deadline) {
-    announcedRests.set(state.selected, current.deadline);
-    message('Descanso concluído.');
+  if (current.deadline && !remaining && !document.hidden && !document.querySelector('dialog[open]')) {
+    restAlert.dataset.letter = state.selected;
+    restAlert.dataset.deadline = String(current.deadline);
+    restAlert.showModal();
   }
   if (elapsed >= 3600 && announcedLimits.get(state.selected) !== current.start) {
     announcedLimits.set(state.selected, current.start);
@@ -716,7 +716,7 @@ function validateBackup(data) {
   const drafts = Object.fromEntries(Object.entries(data.drafts).map(([key, value]) => {
     check(letter(key) && object(value));
     const { start, rest, deadline, pain: during, sets } = value;
-    check((start === null || timestamp(start)) && [60, 90, 120].includes(rest) && (deadline === null || timestamp(deadline)) && pain(during));
+    check((start === null || timestamp(start)) && restOptions.includes(rest) && (deadline === null || timestamp(deadline)) && pain(during));
     const legacy = Boolean(value.legacy || (data.version === 1 && !plans[key] && draftHasData(value)));
     const exercises = value.exercises === undefined
       ? (data.version === 1 && draftHasData(value) ? plans[key] ?? legacyWorkouts[key].exercises : undefined)
@@ -831,7 +831,7 @@ main.addEventListener('click', event => {
     case 'fit-volume': fitStrengthVolume(); break;
     case 'unstable': {
       if (draft().mobility) mobility.pause(draft().mobility, state.selected);
-      const current = { ...draft(), start: draft().start ?? Date.now(), unstable: true, cleared: false };
+      const current = { ...draft(), start: draft().start ?? Date.now(), unstable: true, cleared: false, deadline: null };
       if (save({ ...state, drafts: { ...state.drafts, [state.selected]: current } })) {
         renderWorkout();
         message('Interrompa o treino. Os registros da sessão podem ser salvos.');
@@ -859,6 +859,7 @@ main.addEventListener('click', event => {
       const set = editSet(exercise, index);
       if (!set.done && (draft().unstable || lowerRestricted(exercise) || secondsSince(draft().start) >= 3600)) break;
       set.done = !set.done;
+      if (set.done) draft().deadline = Date.now() + draft().rest * 1000;
       button.setAttribute('aria-pressed', String(set.done));
       button.closest('details').querySelector('[data-count]').textContent = `${doneCount(exercise)}/${rowsFor(exercise).length} marcadas`;
       startSession(true);
@@ -910,7 +911,22 @@ main.addEventListener('change', event => {
   }
 });
 
+function dismissRestAlert(event) {
+  event?.preventDefault();
+  const current = state.drafts[restAlert.dataset.letter];
+  if (current?.deadline === Number(restAlert.dataset.deadline)) {
+    current.deadline = null;
+    save();
+  }
+  restAlert.close();
+  updateClocks();
+}
+
+restAlert.addEventListener('submit', dismissRestAlert);
+restAlert.addEventListener('cancel', dismissRestAlert);
+
 window.addEventListener('hashchange', () => {
+  if (restAlert.open) dismissRestAlert();
   if (view === 'treino' && draft().mobility?.phase) {
     mobility.pause(draft().mobility, state.selected);
     save();
