@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const prefix = `mossi-performance:${scope.pathname}:`;
-const version = '1.3';
+const version = '1.3-guia';
 const cacheName = prefix + version;
 const assets = [
   './', './index.html', './styles.css', './treinos.js', './app.js',

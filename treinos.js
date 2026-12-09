@@ -75,3 +75,26 @@ for (const workout of Object.values(workouts)) {
 
 const uniqueExercises = list => [...new Map(list.map(exercise => [exercise.id, exercise])).values()];
 const defaultExercises = uniqueExercises(Object.values(workouts).flatMap(workout => workout.exercises));
+
+const exerciseGuides = {
+  'machine-chest-press': 'Ajuste o banco para que as manoplas fiquem na altura do peito. Com as costas apoiadas, empurre à frente e volte devagar.',
+  'machine-incline-press': 'Ajuste o banco para começar com as manoplas junto à parte alta do peito. Empurre para cima e à frente, acompanhando a trajetória da máquina.',
+  'machine-shoulder-press': 'Com as costas apoiadas, comece com as manoplas perto da altura dos ombros. Empurre para cima e volte ao início sem arquear a lombar.',
+  'cable-lateral-raise': 'Fique de lado para a polia baixa e segure a manopla com a mão mais distante. Eleve o braço ao lado até perto da altura do ombro e desça devagar. Repita do outro lado.',
+  'cable-rope-pushdown': 'Prenda a corda na polia alta e mantenha os cotovelos junto ao tronco. Estenda os cotovelos para baixar a corda e volte com controle.',
+  'machine-leg-extension': 'Ajuste o encosto para alinhar os joelhos ao eixo da máquina e posicione o rolo acima dos tornozelos. Estenda os joelhos na amplitude liberada e abaixe devagar.',
+  'A4': 'Sente-se com as costas apoiadas e as almofadas na parte externa das coxas. Afaste as pernas e retorne devagar, sem embalar o tronco.',
+  'lat-pulldown': 'Sente-se com as coxas sob o apoio. Puxe a barra à frente do corpo em direção à parte alta do peito e deixe-a subir com controle.',
+  'B2': 'Sente-se de frente para a polia baixa, com os pés nos apoios. Puxe a manopla em direção ao abdômen e estenda os braços devagar, mantendo o tronco estável.',
+  'machine-lever-row': 'Ajuste o assento e encoste o peito no apoio, se houver. Puxe as manoplas em direção ao tronco e estenda os braços com controle.',
+  'machine-reverse-fly': 'Sente-se de frente para o encosto da máquina. Com os cotovelos levemente flexionados, abra os braços para os lados e retorne devagar.',
+  'B6': 'Prenda uma corda à polia na altura do rosto. Puxe as pontas em direção às laterais do rosto, com os cotovelos abrindo, e retorne devagar.',
+  'machine-preacher-curl': 'Apoie a parte de cima dos braços na almofada do banco Scott. Flexione os cotovelos para trazer as manoplas em sua direção e abaixe com controle.',
+  'machine-crunch': 'Ajuste o assento e posicione-se conforme os apoios da máquina. Aproxime o peito da pelve, flexionando o tronco, e retorne com controle.',
+  'cable-seated-pallof': 'Sente-se de lado para a polia, com a manopla na altura do peito. Estenda os braços à frente sem deixar a polia girar o tronco. Retorne e troque de lado.',
+  'machine-45-leg-press': 'Apoie costas e quadril no encosto e coloque os pés na plataforma. Desça na amplitude liberada, mantendo os joelhos na direção dos pés. Empurre sem travar os joelhos.',
+  'C3': 'Na cadeira flexora, alinhe os joelhos com o eixo e ajuste o rolo junto à parte de trás dos tornozelos. Dobre os joelhos na amplitude liberada e retorne devagar.',
+  'machine-hip-thrust': 'Apoie as costas e posicione a almofada sobre o quadril conforme a máquina. Com os pés firmes, eleve o quadril e retorne sem arquear a lombar.',
+  'C5': 'Sente-se com as almofadas sobre as coxas e a parte da frente dos pés na plataforma. Eleve os calcanhares e abaixe com controle.',
+  'machine-back-extension': 'Ajuste o assento e o apoio das costas conforme a máquina. Estenda o tronco até uma posição neutra e retorne devagar.',
+};
