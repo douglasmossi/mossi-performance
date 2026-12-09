@@ -19,7 +19,7 @@ Abra [http://localhost:3000](http://localhost:3000). O endereço local é aceito
 3. Abra o ícone **Mossi Performance** uma vez com conexão para preparar o cache no app instalado.
 4. Para conferir, encerre o app, ative o modo avião e abra o ícone novamente.
 
-Comece a sessão antes dos 7 min de aquecimento. O primeiro toque para marcar uma série também inicia a contagem quando ela ainda não começou. Cada aba tem um rascunho próprio. Para exercícios por lado, registre e marque cada lado separadamente. Use **Concluir sessão** para enviar os registros ao histórico e preencha a dor na manhã seguinte abrindo a sessão correspondente.
+Comece a sessão antes dos 5 min de aquecimento. O primeiro toque para marcar uma série também inicia a contagem quando ela ainda não começou. Cada aba tem um rascunho próprio. Para exercícios por lado, registre e marque cada lado separadamente. Use **Concluir sessão** para enviar os registros ao histórico e preencha a dor na manhã seguinte abrindo a sessão correspondente.
 
 ## Fazer e restaurar backup
 
@@ -46,3 +46,11 @@ A constância mostra o total de sessões e quantas ocorreram nos últimos sete d
 Esta atualização inclui a edição e a exclusão de sessões da versão 1.1 e atualiza o cache offline para 1.2. Os dados locais e o formato do backup permanecem compatíveis.
 
 Para atualizar uma instalação existente, abra o mesmo endereço com conexão e feche todas as abas e janelas do app. Na próxima abertura, confira o histórico. Após carregar a versão nova, o app pode ser reaberto offline.
+
+## Versão 1.3
+
+O ABC de máquinas e polias complementa o CrossFit. Faça CrossFit na segunda, quarta e sexta, treine A na terça, B na quinta e C no sábado. Reserve o domingo para descanso. Inclua 5 minutos de aquecimento nos 60 minutos de sessão e escolha intervalos de 60, 90 ou 120 segundos. Registre a carga e as repetições realizadas. A ficha mostra a última carga, o grupo muscular e a finalidade de cada exercício padrão.
+
+Confirme a liberação profissional na ficha antes de registrar exercícios de membros inferiores. Se sentir instabilidade, interrompa o treino e use **Registrar instabilidade**. Você pode concluir a sessão com as séries já realizadas. Continue registrando a dor no treino e na manhã seguinte.
+
+Use **Substituir aparelho** antes de registrar séries do exercício. Você pode alterar só a sessão em curso ou também a ficha das próximas sessões. Exercícios criados em **Cadastrar exercício** ficam disponíveis para substituição. Se você tiver fichas personalizadas, **Migrar para o ABC 1.3** ativa o modelo padrão para as próximas sessões e guarda suas fichas em **Backup**, onde elas podem ser baixadas ou restauradas. Os backups completos incluem fichas, exercícios cadastrados, rascunhos e histórico. Os backups 1.2 continuam compatíveis.
