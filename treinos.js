@@ -36,7 +36,7 @@ for (const [letter, workout] of Object.entries(legacyWorkouts)) {
 const rowsFor = exercise => Array.from({ length: exercise.sets }, (_, index) =>
   (exercise.sided ? ['Esq.', 'Dir.'] : ['']).map(side => ({ number: index + 1, side }))).flat();
 
-const appVersion = '1.3';
+const appVersion = '1.4';
 const workouts = {
   A: { title: 'Push + Quadríceps', exercises: [
     ['machine-chest-press', 'Supino máquina', 3, '10–12', 'Peitoral, tríceps e deltoide anterior', 'Força de empurrar em flexões e burpees.'],
