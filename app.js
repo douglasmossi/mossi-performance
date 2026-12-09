@@ -99,7 +99,9 @@ function renderExercise(exercise, index) {
       <span><strong>${escapeHTML(exercise.name)}</strong><span class="meta">${exercise.sets} × ${escapeHTML(exercise.target)} ${exercise.unit === 'segundos' ? 's' : 'reps'}${exercise.sided ? ' por lado' : ''} · <b>Última carga ${lastLoad(exercise)}</b></span>
       <span class="meta" data-count>${doneCount(exercise)}/${rowsFor(exercise).length} marcadas</span>
       ${exercise.muscle ? `<span class="meta">${escapeHTML(exercise.muscle)} · ${escapeHTML(exercise.purpose)}</span>` : ''}
-      ${exercise.note ? `<span class="meta">${escapeHTML(exercise.note)}</span>` : ''}</span>
+      ${exercise.note ? `<span class="meta">${escapeHTML(exercise.note)}</span>` : ''}
+      <button type="button" class="control exercise-guide" data-action="guide" aria-haspopup="dialog"
+        aria-label="Como fazer ${escapeHTML(exercise.name)}">Como fazer</button></span>
     </summary>
     <div class="exercise-actions"><button class="control" data-action="replace">Substituir aparelho</button></div>
     ${restricted ? '<p class="exercise-actions warning">Membros inferiores bloqueados nesta sessão.</p>' : ''}
@@ -471,6 +473,31 @@ function trainingDialog(title, fields, trigger, submit) {
   dialog.showModal();
 }
 
+function showExerciseGuide(trigger) {
+  const id = trigger.closest('[data-exercise]').dataset.exercise;
+  const exercise = activeExercises().find(item => item.id === id);
+  const guide = Object.hasOwn(exerciseGuides, id) ? exerciseGuides[id] : '';
+  const search = 'https://www.youtube.com/results?search_query=' +
+    encodeURIComponent('como fazer ' + exercise.name);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'session-editor';
+  dialog.setAttribute('aria-labelledby', 'exercise-guide-title');
+  dialog.innerHTML = `<form method="dialog">
+    <h2 id="exercise-guide-title">${escapeHTML(exercise.name)}</h2>
+    ${guide ? `<p>${escapeHTML(guide)}</p>` : ''}
+    <a class="control exercise-guide-link" href="${search}" target="_blank" rel="noopener noreferrer">
+      Buscar demonstrações no YouTube (abre outra aba)
+    </a>
+    <div class="actions"><button class="control" autofocus>Fechar</button></div>
+  </form>`;
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    trigger.focus({ preventScroll: true });
+  }, { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 function registerExercise(trigger) {
   trainingDialog('Cadastrar exercício', `
     <label>Exercício e aparelho<input name="exerciseName" required maxlength="100"></label>
@@ -721,6 +748,10 @@ main.addEventListener('click', event => {
     return;
   }
   switch (action) {
+    case 'guide':
+      event.preventDefault();
+      showExerciseGuide(button);
+      break;
     case 'custom': registerExercise(button); break;
     case 'replace': replaceExercise(button); break;
     case 'migrate': migratePlans(); break;
