@@ -36,7 +36,7 @@ for (const [letter, workout] of Object.entries(legacyWorkouts)) {
 const rowsFor = exercise => Array.from({ length: exercise.sets }, (_, index) =>
   (exercise.sided ? ['Esq.', 'Dir.'] : ['']).map(side => ({ number: index + 1, side }))).flat();
 
-const appVersion = '1.4';
+const appVersion = '1.5';
 const workouts = {
   A: { title: 'Push + Quadríceps', exercises: [
     ['machine-chest-press', 'Supino máquina', 3, '10–12', 'Peitoral, tríceps e deltoide anterior', 'Força de empurrar em flexões e burpees.'],
@@ -50,9 +50,8 @@ const workouts = {
   B: { title: 'Pull + Core', exercises: [
     ['lat-pulldown', 'Puxada alta frontal', 3, '10–12', 'Dorsais e bíceps', 'Força de puxada vertical para barras.'],
     ['B2', 'Remada baixa', 3, '10–12', 'Dorsais, romboides e bíceps', 'Força de puxada e controle escapular.'],
-    ['machine-lever-row', 'Remada articulada máquina', 3, '10–12', 'Dorsais, trapézio médio e bíceps', 'Força de puxada horizontal e estabilidade das escápulas.'],
-    ['machine-reverse-fly', 'Crucifixo inverso máquina', 2, '15', 'Deltoide posterior e romboides', 'Resistência da parte posterior dos ombros em puxadas.'],
-    ['B6', 'Face pull na polia', 2, '15', 'Deltoide posterior, trapézio e rotadores externos', 'Controle dos ombros em puxadas e posições acima da cabeça.'],
+    ['cable-straight-arm-pulldown', 'Pulldown com braço estendido na polia', 3, '12–15', 'Dorsais e redondo maior', 'Força de puxada com os braços estendidos, como no kipping e no toes to bar.'],
+    ['B6', 'Face pull na polia', 3, '15', 'Deltoide posterior, trapézio e rotadores externos', 'Controle dos ombros em puxadas e posições acima da cabeça.'],
     ['machine-preacher-curl', 'Rosca Scott máquina', 3, '12', 'Bíceps e braquial', 'Resistência dos flexores do cotovelo em barras.'],
     ['machine-crunch', 'Abdominal máquina', 3, '15', 'Reto abdominal', 'Resistência do tronco em séries de exercícios abdominais.'],
     ['cable-seated-pallof', 'Pallof press sentado na polia', 2, '12', 'Oblíquos e estabilizadores do tronco', 'Controle da rotação do tronco sob cargas assimétricas.', true],
@@ -68,13 +67,34 @@ const workouts = {
   ] },
 };
 
-for (const workout of Object.values(workouts)) {
-  workout.exercises = workout.exercises.map(([id, name, sets, target, muscle, purpose, sided = false, lower = false]) =>
-    ({ id, name, sets, target, muscle, purpose, sided, lower, unit: 'repetições' }));
+// Ficha B da versão 1.4. Uma sessão do B iniciada antes da atualização termina com esta ficha,
+// para que as séries já registradas da remada articulada e do crucifixo inverso não se percam.
+const previousWorkouts = {
+  B: { title: 'Pull + Core', exercises: [
+    ['lat-pulldown', 'Puxada alta frontal', 3, '10–12', 'Dorsais e bíceps', 'Força de puxada vertical para barras.'],
+    ['B2', 'Remada baixa', 3, '10–12', 'Dorsais, romboides e bíceps', 'Força de puxada e controle escapular.'],
+    ['machine-lever-row', 'Remada articulada máquina', 3, '10–12', 'Dorsais, trapézio médio e bíceps', 'Força de puxada horizontal e estabilidade das escápulas.'],
+    ['machine-reverse-fly', 'Crucifixo inverso máquina', 2, '15', 'Deltoide posterior e romboides', 'Resistência da parte posterior dos ombros em puxadas.'],
+    ['B6', 'Face pull na polia', 2, '15', 'Deltoide posterior, trapézio e rotadores externos', 'Controle dos ombros em puxadas e posições acima da cabeça.'],
+    ['machine-preacher-curl', 'Rosca Scott máquina', 3, '12', 'Bíceps e braquial', 'Resistência dos flexores do cotovelo em barras.'],
+    ['machine-crunch', 'Abdominal máquina', 3, '15', 'Reto abdominal', 'Resistência do tronco em séries de exercícios abdominais.'],
+    ['cable-seated-pallof', 'Pallof press sentado na polia', 2, '12', 'Oblíquos e estabilizadores do tronco', 'Controle da rotação do tronco sob cargas assimétricas.', true],
+  ] },
+};
+
+const exerciseFromRow = ([id, name, sets, target, muscle, purpose, sided = false, lower = false]) =>
+  ({ id, name, sets, target, muscle, purpose, sided, lower, unit: 'repetições' });
+for (const workout of [...Object.values(workouts), ...Object.values(previousWorkouts)]) {
+  workout.exercises = workout.exercises.map(exerciseFromRow);
 }
 
 const uniqueExercises = list => [...new Map(list.map(exercise => [exercise.id, exercise])).values()];
-const defaultExercises = uniqueExercises(Object.values(workouts).flatMap(workout => workout.exercises));
+// Exercícios que saíram da ficha ativa continuam no catálogo: o histórico e os gráficos de evolução
+// seguem com os mesmos IDs, e eles podem voltar por Substituir aparelho.
+const defaultExercises = uniqueExercises([
+  ...Object.values(workouts).flatMap(workout => workout.exercises),
+  ...Object.values(previousWorkouts).flatMap(workout => workout.exercises),
+]);
 
 const exerciseGuides = {
   'machine-chest-press': 'Ajuste o banco para que as manoplas fiquem na altura do peito. Com as costas apoiadas, empurre à frente e volte devagar.',
@@ -88,6 +108,7 @@ const exerciseGuides = {
   'B2': 'Sente-se de frente para a polia baixa, com os pés nos apoios. Puxe a manopla em direção ao abdômen e estenda os braços devagar, mantendo o tronco estável.',
   'machine-lever-row': 'Ajuste o assento e encoste o peito no apoio, se houver. Puxe as manoplas em direção ao tronco e estenda os braços com controle.',
   'machine-reverse-fly': 'Sente-se de frente para o encosto da máquina. Com os cotovelos levemente flexionados, abra os braços para os lados e retorne devagar.',
+  'cable-straight-arm-pulldown': 'De pé, de frente para a polia alta, segure a barra reta ou a corda com os braços estendidos e o tronco levemente inclinado à frente. Com os cotovelos quase retos, leve a barra até perto das coxas e suba devagar.',
   'B6': 'Prenda uma corda à polia na altura do rosto. Puxe as pontas em direção às laterais do rosto, com os cotovelos abrindo, e retorne devagar.',
   'machine-preacher-curl': 'Apoie a parte de cima dos braços na almofada do banco Scott. Flexione os cotovelos para trazer as manoplas em sua direção e abaixe com controle.',
   'machine-crunch': 'Ajuste o assento e posicione-se conforme os apoios da máquina. Aproxime o peito da pelve, flexionando o tronco, e retorne com controle.',

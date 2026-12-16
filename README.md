@@ -64,3 +64,9 @@ Use **Iniciar etapa** antes de começar para contabilizar o tempo de mobilidade.
 Em **Mobilidade**, salve uma sessão independente e consulte a biblioteca por região. Os gráficos mostram os dias com mobilidade, o tempo das etapas e o percentual de exercícios concluídos por semana. Exercícios pulados entram no percentual, enquanto os suspensos ficam fora do cálculo. Ao salvar uma sessão ABC, os registros de mobilidade e musculação vão para seus respectivos históricos. Excluir uma sessão de musculação mantém o registro de mobilidade. O backup completo inclui ambos os históricos, as rotinas e os rascunhos.
 
 Na musculação, marcar uma série como feita inicia o descanso automaticamente. Escolha 45, 60, 90 ou 120 segundos. Quando o tempo acabar, toque em **Entendi** no alerta central para voltar à ficha.
+
+## Versão 1.5
+
+O Treino B (Pull + Core) passa a ter: puxada alta frontal 3×10–12, remada baixa 3×10–12, **pulldown com braço estendido na polia** 3×12–15 (novo), face pull na polia 3×15 (antes 2 séries), rosca Scott máquina 3×12, abdominal máquina 3×15 e Pallof press sentado na polia 2×12 por lado. A remada articulada e o crucifixo inverso saem da ficha ativa. Os Treinos A e C não mudam.
+
+O histórico continua inteiro. As sessões antigas guardam a ficha usada no dia, e a remada articulada e o crucifixo inverso seguem com os mesmos registros nos gráficos de evolução. Os dois exercícios também continuam disponíveis em **Substituir aparelho**. Se uma sessão do Treino B estiver em andamento com séries desses exercícios, ela termina com a ficha anterior, e a nova vale a partir da próxima sessão; nesse caso, o app guarda antes uma cópia dos dados como estavam. Se você tiver uma ficha B personalizada, ela continua valendo até você migrar para o modelo padrão.
