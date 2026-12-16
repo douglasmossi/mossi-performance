@@ -3,13 +3,28 @@ const storageKey = 'meu-treino-abc-v1';
 const main = document.querySelector('#main');
 const notice = document.querySelector('#notice');
 const emptyState = () => ({ version: 3, selected: 'A', drafts: {}, history: [], plans: {}, custom: [], planBackups: [], mobility: mobility.newData() });
+const preUpdateBackupKey = storageKey + ':antes-1.5';
 let state = emptyState();
 let storageError = false;
+let frozenDrafts = [];
 try {
   const saved = localStorage.getItem(storageKey);
-  if (saved) state = validateBackup(JSON.parse(saved));
+  if (saved) {
+    state = validateBackup(JSON.parse(saved));
+    if (frozenDrafts.length) keepPreUpdateCopy(saved);
+  }
 } catch {
   storageError = true;
+}
+
+// Cópia única dos dados como estavam antes da versão 1.5, guardada antes de qualquer gravação
+// quando uma sessão em andamento precisa continuar com a ficha anterior. Nada é apagado.
+function keepPreUpdateCopy(saved) {
+  try {
+    if (localStorage.getItem(preUpdateBackupKey) === null) localStorage.setItem(preUpdateBackupKey, saved);
+  } catch {
+    // Sem espaço para a cópia: os dados principais seguem intactos.
+  }
 }
 let noticeTimeout;
 let view = '';
@@ -717,10 +732,20 @@ function validateBackup(data) {
     check(letter(key) && object(value));
     const { start, rest, deadline, pain: during, sets } = value;
     check((start === null || timestamp(start)) && restOptions.includes(rest) && (deadline === null || timestamp(deadline)) && pain(during));
-    const legacy = Boolean(value.legacy || (data.version === 1 && !plans[key] && draftHasData(value)));
-    const exercises = value.exercises === undefined
+    let legacy = Boolean(value.legacy || (data.version === 1 && !plans[key] && draftHasData(value)));
+    let exercises = value.exercises === undefined
       ? (data.version === 1 && draftHasData(value) ? plans[key] ?? legacyWorkouts[key].exercises : undefined)
       : cleanExercises(value.exercises);
+    // Sessão iniciada com a ficha anterior deste treino (ex.: Treino B da 1.4 com remada articulada):
+    // termina com a ficha anterior e a nova vale a partir da próxima sessão.
+    const previous = previousWorkouts[key]?.exercises;
+    if (exercises === undefined && !plans[key] && previous && object(sets) &&
+      Object.keys(sets).some(id => !workouts[key].exercises.some(item => item.id === id)) &&
+      Object.keys(sets).every(id => previous.some(item => item.id === id))) {
+      exercises = previous;
+      legacy = true;
+      frozenDrafts.push(key);
+    }
     return [key, { start, rest, deadline, pain: during, legacy, exercises,
       cleared: value.cleared === true, unstable: value.unstable === true,
       mobility: value.mobility === undefined ? undefined : mobility.cleanRun(value.mobility),
