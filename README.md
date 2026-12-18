@@ -1,6 +1,6 @@
 # Mossi Performance
 
-Ficha de musculação em português do Brasil com treinos A, B e C, cronômetros, histórico e backup. O app roda no navegador sem dependências externas, conta ou API. Os registros ficam no armazenamento local do dispositivo e do endereço usado para abrir o app.
+Ficha de musculação em português do Brasil com treinos A, B e C, cronômetros, histórico e backup. O app roda no navegador sem dependências externas. Os registros ficam no armazenamento local do dispositivo e, a partir da versão 1.6, podem ter uma cópia sincronizada na nuvem (Supabase) com login do dono.
 
 ## Rodar no computador
 
@@ -70,3 +70,15 @@ Na musculação, marcar uma série como feita inicia o descanso automaticamente.
 O Treino B (Pull + Core) passa a ter: puxada alta frontal 3×10–12, remada baixa 3×10–12, **pulldown com braço estendido na polia** 3×12–15 (novo), face pull na polia 3×15 (antes 2 séries), rosca Scott máquina 3×12, abdominal máquina 3×15 e Pallof press sentado na polia 2×12 por lado. A remada articulada e o crucifixo inverso saem da ficha ativa. Os Treinos A e C não mudam.
 
 O histórico continua inteiro. As sessões antigas guardam a ficha usada no dia, e a remada articulada e o crucifixo inverso seguem com os mesmos registros nos gráficos de evolução. Os dois exercícios também continuam disponíveis em **Substituir aparelho**. Se uma sessão do Treino B estiver em andamento com séries desses exercícios, ela termina com a ficha anterior, e a nova vale a partir da próxima sessão; nesse caso, o app guarda antes uma cópia dos dados como estavam. Se você tiver uma ficha B personalizada, ela continua valendo até você migrar para o modelo padrão.
+
+## Versão 1.6
+
+O histórico passa a ter uma cópia na nuvem, no projeto Supabase **mossi-performance**. Em **Backup → Nuvem**, crie a conta uma única vez (e-mail e senha de pelo menos 8 caracteres), confirme pelo link que chega no e-mail e toque em **Entrar**. Depois do primeiro cadastro, o cadastro fica fechado: ninguém mais consegue criar conta no app.
+
+O aparelho continua sendo a fonte. O app funciona sem internet e envia as novidades quando a conexão volta. Na primeira sincronização, o app guarda uma cópia local dos dados (`meu-treino-abc-v1:antes-nuvem`) e envia um backup completo para a nuvem antes de qualquer outra coisa. Cada sessão de musculação e de mobilidade vira um registro próprio na nuvem. As fichas e os exercícios cadastrados também vão. Os rascunhos de treino em andamento ficam só no aparelho.
+
+Nada é apagado de verdade na nuvem. Excluir uma sessão no app marca o registro como excluído e mantém os dados. Toda alteração guarda a versão anterior na tabela de versões. Se o mesmo registro mudar em dois aparelhos antes de sincronizar, vale o último que sincronizou, e a outra versão fica arquivada. O app envia um backup completo por dia quando há mudanças e outro antes de aplicar no aparelho qualquer novidade vinda da nuvem. Restaurar um backup JSON não apaga da nuvem o que falta no arquivo: na sincronização seguinte, o app soma os dois lados.
+
+Segurança: a chave publicável que aparece em `nuvem.js` é pública por natureza. Quem protege os dados é o login com as regras de acesso por linha (RLS) em todas as tabelas: cada usuário só lê e grava os próprios registros, e o app não tem permissão de excluir linhas. A estrutura do banco está em `supabase/migrations/`.
+
+O app instalado no iPhone passa a se atualizar sozinho: a versão nova entra quando não há treino em andamento. Com um treino aberto, ela entra na próxima vez que o app for aberto.

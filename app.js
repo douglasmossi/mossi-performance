@@ -44,6 +44,7 @@ function save(next = state) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(next));
     state = next;
+    cloud.changed();
     return true;
   } catch {
     message('Não foi possível salvar no dispositivo. Exporte um backup para guardar os registros desta aba.');
@@ -493,6 +494,7 @@ function deleteSession(session) {
 function renderBackup() {
   main.innerHTML = `<header><h1>Backup</h1><p class="subtitle">Guarde uma cópia dos seus registros ou restaure um arquivo JSON.</p></header>
     <div class="page-stack">
+      ${cloud.panel()}
       ${state.planBackups.length ? `<section class="panel"><h2>Fichas anteriores</h2>
         <p class="subtitle">As cópias das fichas também estão incluídas no backup completo.</p>
         <div class="actions">${state.planBackups.map((backup, index) =>
@@ -775,6 +777,7 @@ async function restore(file) {
     }
     const next = validateBackup(data);
     if (confirm('Substituir os registros deste dispositivo pelo conteúdo do backup?') && save(next)) {
+      cloud.restored();
       expanded.clear();
       renderBackup();
       message('Backup restaurado.');
@@ -815,6 +818,10 @@ main.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const { letter, rest, action, mobAction } = button.dataset;
+  if (button.dataset.cloud) {
+    cloud.handle(button);
+    return;
+  }
   if (mobAction) {
     mobility.handle(button);
     return;
@@ -974,8 +981,28 @@ render();
 setInterval(() => { updateClocks(); mobility.tick(); }, 250);
 if (storageError) message('Não foi possível ler os registros locais. Você pode restaurar um backup.');
 
+cloud.start();
+
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {
+  // Versão nova do app: entra sozinha quando não há treino em andamento; com treino aberto, vale na próxima abertura.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    const busy = Object.values(state.drafts).some(draftHasData) || state.mobility.solo?.start ||
+      document.querySelector('dialog[open]');
+    if (busy) {
+      message('Nova versão instalada. Ela abre na próxima vez que você abrir o app.');
+      return;
+    }
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(registration => {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) registration.update().catch(() => {});
+    });
+  }).catch(() => {
     message('A instalação offline não está disponível neste endereço.');
   });
 }
