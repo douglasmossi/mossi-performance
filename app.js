@@ -943,6 +943,8 @@ main.addEventListener('change', event => {
   }
 });
 
+protocol.attach();
+
 function dismissRestAlert(event) {
   event?.preventDefault();
   const current = state.drafts[restAlert.dataset.letter];

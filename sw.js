@@ -1,10 +1,10 @@
 const scope = new URL(self.registration.scope);
 const prefix = `mossi-performance:${scope.pathname}:`;
-const version = '1.6-nuvem';
+const version = '1.7-protocolo';
 const cacheName = prefix + version;
 const assets = [
-  './', './index.html', './styles.css', './treinos.js', './mobilidade.js', './nuvem.js', './app.js',
-  './manifest.webmanifest', './icon-192.png', './icon-512.png',
+  './', './index.html', './styles.css', './treinos.js', './protocolo.js', './mobilidade.js', './nuvem.js', './app.js',
+  './manifest.webmanifest', './icon-192.png', './icon-512.png', './protocolo-mobilidade.jpg',
 ].map(path => new URL(path, scope).href);
 const appURLs = new Set(assets);
 

@@ -298,6 +298,7 @@ const mobility = (() => {
   }
 
   function handle(button) {
+    if (protocol.handle(button)) return;
     const action = button.dataset.mobAction;
     const key = activeKey();
     if (action === 'guide') {
@@ -509,6 +510,7 @@ const mobility = (() => {
     main.innerHTML = `<header><h1>Mobilidade</h1>
       <p class="subtitle">Faça uma sessão independente nos dias de CrossFit ou de descanso.</p>
     </header><div class="page-stack">
+      ${protocol.panel()}
       <section class="panel"><h2>Sessão independente · até 60 min</h2>
         <div class="clock" id="mob-session-clock">00:00</div>
         <p class="warning" id="mob-limit" role="status" hidden>60 min atingidos. Salve a sessão.</p>

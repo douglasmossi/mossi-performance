@@ -82,3 +82,9 @@ Nada é apagado de verdade na nuvem. Excluir uma sessão no app marca o registro
 Segurança: a chave publicável que aparece em `nuvem.js` é pública por natureza. Quem protege os dados é o login com as regras de acesso por linha (RLS) em todas as tabelas: cada usuário só lê e grava os próprios registros, e o app não tem permissão de excluir linhas. A estrutura do banco está em `supabase/migrations/`.
 
 O app instalado no iPhone passa a se atualizar sozinho: a versão nova entra quando não há treino em andamento. Com um treino aberto, ela entra na próxima vez que o app for aberto.
+
+## Versão 1.7
+
+A aba **Mobilidade** abre com o **Protocolo de mobilidade, alongamento e recuperação**: 20 exercícios em 6 blocos (respiração e core profundo, coluna, quadril e glúteo, posterior e pernas, ombros e peitoral, soltura miofascial), para depois do CrossFit ou dos dias de descanso, em 25 a 30 minutos, com tensão leve a moderada e nunca dor. Toque no pôster para abri-lo em tela cheia. Abaixo dele, cada bloco lista os exercícios com dose, músculo trabalhado e dica de execução.
+
+Marque cada exercício conforme for fazendo. As marcações valem para o dia e recomeçam desmarcadas no dia seguinte. Elas ficam numa chave separada do aparelho (`meu-treino-abc-v1:protocolo-hoje`) e não entram no histórico, no backup nem na nuvem: os dados já salvos não mudam. A sessão independente de mobilidade, os indicadores e a biblioteca continuam logo abaixo, como antes. O pôster entra no cache do app e abre sem internet.
